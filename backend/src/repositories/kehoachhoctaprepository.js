@@ -1,4 +1,4 @@
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const db = require('../config/db');
 const { emitToUser } = require('../realtime/socket');
 const { sendPushToUsers } = require('../realtime/fcm');

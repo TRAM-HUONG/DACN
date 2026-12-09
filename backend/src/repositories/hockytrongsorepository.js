@@ -1,5 +1,5 @@
 const db = require('../config/db');
-const sql = db.sql || require('mssql/msnodesqlv8');
+const sql = db.sql || require('mssql');
 
 async function getDbPool() {
   if (typeof db.getPool === 'function') {
