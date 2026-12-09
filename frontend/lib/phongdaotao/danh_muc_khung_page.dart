@@ -15,14 +15,7 @@ class DanhMucKhungPage extends StatefulWidget {
 
 class _DanhMucKhungPageState extends State<DanhMucKhungPage> {
   static String get _baseUrl {
-    final host = Uri.base.host;
-    if (host.isEmpty ||
-        host == 'localhost' ||
-        host == '127.0.0.1' ||
-        host.startsWith('192.168.')) {
-      return 'https://dacn-onwe.onrender.com/api/danh-muc-khung';
-    }
-    return 'http://$host:8080/api/danh-muc-khung';
+    return 'https://dacn-onwe.onrender.com/api/danh-muc-khung';
   }
 
   final TextEditingController _searchController = TextEditingController();

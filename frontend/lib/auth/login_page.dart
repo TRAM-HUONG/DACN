@@ -24,9 +24,6 @@ class _LoginPageState extends State<LoginPage> {
   int _navIndex = 0;
 
   static String get _loginUrl {
-    if (Uri.base.host.isNotEmpty) {
-      return 'http://${Uri.base.host}:https://dacn-onwe.onrender.com/api/auth/login';
-    }
     return 'https://dacn-onwe.onrender.com/api/auth/login';
   }
 
