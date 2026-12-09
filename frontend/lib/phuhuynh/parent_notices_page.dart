@@ -13,7 +13,7 @@ class ParentNoticesPage extends StatefulWidget {
 
   const ParentNoticesPage({
     super.key,
-    this.apiBase = 'http://localhost:8080/api',
+    this.apiBase = 'https://dacn-onwe.onrender.com/api',
     this.maPhuHuynh,
     this.maSinhVien,
     this.initialNotices,
@@ -246,4 +246,3 @@ class _ParentNoticesPageState extends State<ParentNoticesPage> {
     );
   }
 }
-

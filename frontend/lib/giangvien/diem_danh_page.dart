@@ -9,7 +9,10 @@ import '../auth/auth_session.dart';
 class DiemDanhPage extends StatefulWidget {
   final String apiBase;
 
-  const DiemDanhPage({super.key, this.apiBase = 'http://localhost:8080/api'});
+  const DiemDanhPage({
+    super.key,
+    this.apiBase = 'https://dacn-onwe.onrender.com/api',
+  });
 
   @override
   State<DiemDanhPage> createState() => _DiemDanhPageState();

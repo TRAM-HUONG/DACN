@@ -26,7 +26,7 @@ class ParentWarningsPage extends StatefulWidget {
 class _ParentWarningsPageState extends State<ParentWarningsPage> {
   static const String _baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:8080',
+    defaultValue: 'https://dacn-onwe.onrender.com',
   );
 
   bool _isLoading = true;

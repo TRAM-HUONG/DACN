@@ -15,7 +15,7 @@ class ChiTietNganhPage extends StatefulWidget {
 }
 
 class _ChiTietNganhPageState extends State<ChiTietNganhPage> {
-  static const String _baseUrl = 'http://localhost:8080/api';
+  static const String _baseUrl = 'https://dacn-onwe.onrender.com/api';
 
   // Bảng màu xanh lá pha hồng pastel đồng bộ với trang Tra cứu ngành
   static const Color _mintLeaf = Color(0xFF2D8A68);
@@ -814,4 +814,3 @@ class _InfoRowItem extends StatelessWidget {
     );
   }
 }
-

@@ -13,7 +13,7 @@ class AdvisorHomePage extends StatefulWidget {
 
   const AdvisorHomePage({
     super.key,
-    this.apiBase = 'http://localhost:8080/api',
+    this.apiBase = 'https://dacn-onwe.onrender.com/api',
   });
 
   @override

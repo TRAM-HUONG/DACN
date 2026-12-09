@@ -25,9 +25,9 @@ class _LoginPageState extends State<LoginPage> {
 
   static String get _loginUrl {
     if (Uri.base.host.isNotEmpty) {
-      return 'http://${Uri.base.host}:8080/api/auth/login';
+      return 'http://${Uri.base.host}:https://dacn-onwe.onrender.com/api/auth/login';
     }
-    return 'http://localhost:8080/api/auth/login';
+    return 'https://dacn-onwe.onrender.com/api/auth/login';
   }
 
   @override

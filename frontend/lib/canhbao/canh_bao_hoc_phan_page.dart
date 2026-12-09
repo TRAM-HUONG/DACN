@@ -19,12 +19,12 @@ class _CanhBaoHocPhanPageState extends State<CanhBaoHocPhanPage> {
   static const int _port = 8080;
 
   static String get _apiBase {
-    if (kIsWeb) return 'http://localhost:8080/api';
+    if (kIsWeb) return 'https://dacn-onwe.onrender.com/api';
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return 'http://localhost:8080/api';
+        return 'https://dacn-onwe.onrender.com/api';
       default:
-        return 'http://localhost:8080/api';
+        return 'https://dacn-onwe.onrender.com/api';
     }
   }
 
@@ -673,4 +673,3 @@ class _CanhBaoHocPhanPageState extends State<CanhBaoHocPhanPage> {
     );
   }
 }
-

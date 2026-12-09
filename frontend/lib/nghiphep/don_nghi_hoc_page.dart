@@ -18,7 +18,7 @@ class DonNghiHocPage extends StatefulWidget {
 class _DonNghiHocPageState extends State<DonNghiHocPage> {
   static const String _baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:8080',
+    defaultValue: 'https://dacn-onwe.onrender.com',
   );
 
   static const Set<String> _imageExts = {'png', 'jpg', 'jpeg', 'webp', 'gif'};

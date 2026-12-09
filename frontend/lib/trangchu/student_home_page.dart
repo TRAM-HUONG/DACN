@@ -25,8 +25,8 @@ class _StudentHomePageState extends State<StudentHomePage> {
   static const Color _textLight = Color(0xFFECFDF5);
   static const Color _textMuted = Color(0xFFA7F3D0);
 
-  // Đổi thành http://localhost:8080/api nếu chạy trên Android Emulator
-  static const String _apiBase = 'http://localhost:8080/api';
+  // Đổi thành https://dacn-onwe.onrender.com/api nếu chạy trên Android Emulator
+  static const String _apiBase = 'https://dacn-onwe.onrender.com/api';
 
   bool _isLoading = true;
   String? _errorMessage;

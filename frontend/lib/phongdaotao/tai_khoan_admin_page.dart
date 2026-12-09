@@ -16,7 +16,7 @@ class TaiKhoanAdminPage extends StatefulWidget {
 }
 
 class _TaiKhoanAdminPageState extends State<TaiKhoanAdminPage> {
-  static const String _baseUrl = 'http://localhost:8080/api/tai-khoan';
+  static const String _baseUrl = 'https://dacn-onwe.onrender.com/api/tai-khoan';
   static const int _pageSize = 5;
 
   final TextEditingController _searchController = TextEditingController();
@@ -1249,4 +1249,3 @@ class _AccountCard extends StatelessWidget {
     );
   }
 }
-

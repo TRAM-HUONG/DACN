@@ -27,7 +27,7 @@ class _StudentNoticesPageState extends State {
   static const Color _textLight = Color(0xFFECFDF5);
   static const Color _textMuted = Color(0xFFA7F3D0);
 
-  static const String _apiBase = 'http://localhost:8080/api';
+  static const String _apiBase = 'https://dacn-onwe.onrender.com/api';
 
   bool _isLoading = true;
   String? _errorMessage;

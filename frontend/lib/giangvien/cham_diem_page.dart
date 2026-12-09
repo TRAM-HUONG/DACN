@@ -9,7 +9,10 @@ import '../auth/auth_session.dart';
 class ChamDiemPage extends StatefulWidget {
   final String apiBase;
 
-  const ChamDiemPage({super.key, this.apiBase = 'http://localhost:8080/api'});
+  const ChamDiemPage({
+    super.key,
+    this.apiBase = 'https://dacn-onwe.onrender.com/api',
+  });
 
   @override
   State<ChamDiemPage> createState() => _ChamDiemPageState();

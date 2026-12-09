@@ -21,13 +21,13 @@ class _VanBanPageState extends State<VanBanPage> {
 
   static String get _baseUrl {
     if (kIsWeb) {
-      return 'http://localhost:8080/api';
+      return 'https://dacn-onwe.onrender.com/api';
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return 'http://localhost:8080/api';
+        return 'https://dacn-onwe.onrender.com/api';
       default:
-        return 'http://localhost:8080/api';
+        return 'https://dacn-onwe.onrender.com/api';
     }
   }
 
@@ -318,4 +318,3 @@ class _VanBanPageState extends State<VanBanPage> {
     );
   }
 }
-

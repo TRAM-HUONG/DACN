@@ -20,7 +20,7 @@ class _DanhMucKhungPageState extends State<DanhMucKhungPage> {
         host == 'localhost' ||
         host == '127.0.0.1' ||
         host.startsWith('192.168.')) {
-      return 'http://localhost:8080/api/danh-muc-khung';
+      return 'https://dacn-onwe.onrender.com/api/danh-muc-khung';
     }
     return 'http://$host:8080/api/danh-muc-khung';
   }

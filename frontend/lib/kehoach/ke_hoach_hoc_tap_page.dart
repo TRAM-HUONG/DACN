@@ -110,7 +110,7 @@ class KeHoachHocTapPage extends StatefulWidget {
 class _KeHoachHocTapPageState extends State<KeHoachHocTapPage> {
   static const String _baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:8080',
+    defaultValue: 'https://dacn-onwe.onrender.com',
   );
 
   final _formKey = GlobalKey<FormState>();

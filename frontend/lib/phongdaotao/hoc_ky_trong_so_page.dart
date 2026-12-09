@@ -16,7 +16,8 @@ class HocKyTrongSoPage extends StatefulWidget {
 }
 
 class _HocKyTrongSoPageState extends State<HocKyTrongSoPage> {
-  static const String _baseUrl = 'http://localhost:8080/api/hoc-ky-trong-so';
+  static const String _baseUrl =
+      'https://dacn-onwe.onrender.com/api/hoc-ky-trong-so';
   static const int _pageSize = 5;
 
   final TextEditingController _searchController = TextEditingController();
@@ -1977,4 +1978,3 @@ class _HocKyTrongSoPageState extends State<HocKyTrongSoPage> {
     );
   }
 }
-
