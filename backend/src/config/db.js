@@ -1,20 +1,24 @@
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 
-const server = process.env.DB_SERVER || 'localhost';
-const database = process.env.DB_NAME || 'HeThongCanhBaoHocTap';
-const driver = process.env.DB_ODBC_DRIVER || 'ODBC Driver 17 for SQL Server';
+const config = {
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER || 'localhost',
+  database: process.env.DB_NAME || 'HeThongCanhBaoHocTap',
+  port: 1433,
+  options: {
+    encrypt: false, // Somee bản miễn phí thường dùng kết nối không mã hóa SSL chuẩn
+    trustServerCertificate: true,
+    enableArithAbort: true,
+  },
+  pool: {
+    max: 10,
+    min: 0,
+    idleTimeoutMillis: 30000,
+  },
+};
 
-const connectionString =
-  `Driver={${driver}};` +
-  `Server=${server};` +
-  `Database=${database};` +
-  `Trusted_Connection=Yes;` +
-  `TrustServerCertificate=Yes;`;
-
-const poolPromise = new sql.ConnectionPool({
-  connectionString,
-  driver: 'msnodesqlv8',
-})
+const poolPromise = new sql.ConnectionPool(config)
   .connect()
   .then((pool) => {
     console.log('Đã kết nối SQL Server thành công');
