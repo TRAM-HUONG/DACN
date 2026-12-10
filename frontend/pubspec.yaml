@@ -39,7 +39,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   
   url_launcher: ^6.3.3
-
+  excel: ^4.0.6        # Xuất file Excel (.xlsx)
+  pdf: ^3.11.1         # Tạo file PDF
+  printing: ^5.13.4    # Tải về trên Web, in/chia sẻ/mở file trên Mobile & Desktop
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,9 +1,12 @@
 ﻿import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:excel/excel.dart' as xl;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 import '../../auth/auth_session.dart';
 import '../../sinhvien/student_notices_page.dart';
@@ -191,115 +194,283 @@ class _StudentHomePageState extends State<StudentHomePage> {
     return {};
   }
 
-  String _escapeCsvCell(dynamic value) {
-    final text = (value ?? '').toString().replaceAll('"', '""');
-    return '"$text"';
-  }
-
-  String _buildCsv({String? onlySemester}) {
-    final sv = _asMap(_studentData);
-    final sb = StringBuffer();
-    sb.write('\uFEFF');
-    sb.writeln(
-      'MaSinhVien,HoTen,LopHanhChinh,MaHocKy,MaMonHoc,TenMonHoc,SoTinChi,TyLeGiuaKy,TyLeCuoiKy,DiemGiuaKy,DiemCuoiKy,DiemTongKet,DiemChu,DiemHe4,TrangThaiMon',
-    );
-
+  List _filterGradesBySemester(String? semesterCode) {
+    final result = [];
     for (final item in _gradesData) {
       final g = _asMap(item);
-      if (onlySemester != null && g['MaHocKy']?.toString() != onlySemester) {
+      if (semesterCode != null && g['MaHocKy']?.toString() != semesterCode) {
         continue;
       }
-      sb.writeln(
-        [
-          _escapeCsvCell(sv['MaSinhVien']),
-          _escapeCsvCell(sv['HoTen']),
-          _escapeCsvCell(sv['MaLopHanhChinh']),
-          _escapeCsvCell(g['MaHocKy']),
-          _escapeCsvCell(g['MaMonHoc']),
-          _escapeCsvCell(g['TenMonHoc']),
-          '${g['SoTinChi'] ?? ''}',
-          '${g['TyLeGiuaKy'] ?? ''}',
-          '${g['TyLeCuoiKy'] ?? ''}',
-          '${g['DiemGiuaKy'] ?? ''}',
-          '${g['DiemCuoiKy'] ?? ''}',
-          '${g['DiemTongKet'] ?? ''}',
-          _escapeCsvCell(g['DiemChu']),
-          '${g['DiemHe4'] ?? ''}',
-          _escapeCsvCell(g['TrangThaiMon']),
-        ].join(','),
-      );
+      result.add(g);
     }
-    return sb.toString();
+    return result;
   }
 
   Future<void> _exportTranscript({String? semesterCode}) async {
+    final format = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _cardEmerald,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Chọn định dạng tải xuống',
+                style: TextStyle(
+                  color: _textLight,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(
+                  Icons.table_chart_rounded,
+                  color: _accentMint,
+                ),
+                title: const Text(
+                  'Xuất file Excel (.xlsx)',
+                  style: TextStyle(color: _textLight),
+                ),
+                subtitle: const Text(
+                  'Dễ dàng chỉnh sửa và tính toán',
+                  style: TextStyle(color: _textMuted, fontSize: 12),
+                ),
+                onTap: () => Navigator.pop(ctx, 'excel'),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.picture_as_pdf_rounded,
+                  color: _accentGold,
+                ),
+                title: const Text(
+                  'Xuất file PDF (.pdf)',
+                  style: TextStyle(color: _textLight),
+                ),
+                subtitle: const Text(
+                  'Định dạng chuẩn để in ấn, nộp hồ sơ',
+                  style: TextStyle(color: _textMuted, fontSize: 12),
+                ),
+                onTap: () => Navigator.pop(ctx, 'pdf'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (format == null) return;
+
     final sv = _asMap(_studentData);
     final mssv = (sv['MaSinhVien'] ?? AuthSession.instance.userCode ?? 'SV')
         .toString();
-    final fileName = semesterCode == null
-        ? 'BangDiem_DayDu_$mssv.csv'
-        : 'BangDiem_HK_${semesterCode}_$mssv.csv';
-    final csv = _buildCsv(onlySemester: semesterCode);
+    final baseName = semesterCode == null
+        ? 'BangDiem_DayDu_$mssv'
+        : 'BangDiem_HK_${semesterCode}_$mssv';
 
-    if (kIsWeb) {
-      if (!mounted) return;
-      _showCsvDialog(fileName: fileName, csvContent: csv);
-      return;
-    }
+    final filteredGrades = _filterGradesBySemester(semesterCode);
 
-    try {
-      final file = File(
-        '${Directory.systemTemp.path}${Platform.pathSeparator}$fileName',
+    if (format == 'excel') {
+      await _generateAndSaveExcel(
+        sv: sv,
+        grades: filteredGrades,
+        fileName: '$baseName.xlsx',
+        semesterCode: semesterCode,
       );
-      await file.writeAsString(csv, encoding: utf8);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: _cardElevated,
-          content: Text(
-            'Đã tải bảng điểm: ${file.path}',
-            style: const TextStyle(color: _textLight),
-          ),
-          action: SnackBarAction(
-            label: 'Xem',
-            textColor: _accentMint,
-            onPressed: () =>
-                _showCsvDialog(fileName: fileName, csvContent: csv),
-          ),
-        ),
+    } else if (format == 'pdf') {
+      await _generateAndSavePdf(
+        sv: sv,
+        grades: filteredGrades,
+        fileName: '$baseName.pdf',
+        semesterCode: semesterCode,
       );
-    } catch (_) {
-      if (!mounted) return;
-      _showCsvDialog(fileName: fileName, csvContent: csv);
     }
   }
 
-  void _showCsvDialog({required String fileName, required String csvContent}) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _cardEmerald,
-        title: Text(
-          fileName,
-          style: const TextStyle(color: _textLight, fontSize: 15),
+  Future<void> _generateAndSaveExcel({
+    required Map<String, dynamic> sv,
+    required List grades,
+    required String fileName,
+    String? semesterCode,
+  }) async {
+    final excel = xl.Excel.createExcel();
+    final sheet = excel['BangDiem'];
+    excel.setDefaultSheet('BangDiem');
+
+    sheet.appendRow([xl.TextCellValue('BẢNG ĐIỂM HỌC TẬP SINH VIÊN')]);
+    sheet.appendRow([
+      xl.TextCellValue('MSSV: ${sv['MaSinhVien'] ?? ''}'),
+      xl.TextCellValue('Họ tên: ${sv['HoTen'] ?? ''}'),
+      xl.TextCellValue('Lớp: ${sv['MaLopHanhChinh'] ?? ''}'),
+    ]);
+    sheet.appendRow([
+      xl.TextCellValue('Ngành: ${sv['TenNganh'] ?? ''}'),
+      xl.TextCellValue(
+        semesterCode == null ? 'Phạm vi: Toàn khóa' : 'Học kỳ: $semesterCode',
+      ),
+    ]);
+    sheet.appendRow([]);
+
+    final headers = [
+      'Học kỳ',
+      'Mã MH',
+      'Tên môn học',
+      'Số TC',
+      'Tỷ lệ (GK/CK)',
+      'Giữa kỳ',
+      'Cuối kỳ',
+      'Tổng kết',
+      'Điểm chữ',
+      'Hệ 4',
+      'Trạng thái',
+    ];
+    sheet.appendRow(headers.map((h) => xl.TextCellValue(h)).toList());
+
+    for (final item in grades) {
+      final g = _asMap(item);
+      final gkPct = g['TyLeGiuaKy'] ?? 30;
+      final ckPct = g['TyLeCuoiKy'] ?? 70;
+      sheet.appendRow([
+        xl.TextCellValue('${g['MaHocKy'] ?? ''}'),
+        xl.TextCellValue('${g['MaMonHoc'] ?? ''}'),
+        xl.TextCellValue('${g['TenMonHoc'] ?? ''}'),
+        xl.IntCellValue(int.tryParse('${g['SoTinChi'] ?? 0}') ?? 0),
+        xl.TextCellValue('$gkPct% / $ckPct%'),
+        xl.TextCellValue('${g['DiemGiuaKy'] ?? '-'}'),
+        xl.TextCellValue('${g['DiemCuoiKy'] ?? '-'}'),
+        xl.TextCellValue('${g['DiemTongKet'] ?? '-'}'),
+        xl.TextCellValue('${g['DiemChu'] ?? '-'}'),
+        xl.TextCellValue('${g['DiemHe4'] ?? '-'}'),
+        xl.TextCellValue(
+          _formatTrangThaiMon((g['TrangThaiMon'] ?? 'DangHoc').toString()),
         ),
-        content: SizedBox(
-          width: 560,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              csvContent,
-              style: const TextStyle(color: _textMuted, fontSize: 12),
+      ]);
+    }
+
+    final fileBytes = excel.save();
+    if (fileBytes == null) return;
+
+    await Printing.sharePdf(
+      bytes: Uint8List.fromList(fileBytes),
+      filename: fileName,
+    );
+  }
+
+  Future<void> _generateAndSavePdf({
+    required Map<String, dynamic> sv,
+    required List grades,
+    required String fileName,
+    String? semesterCode,
+  }) async {
+    final pdf = pw.Document();
+
+    final fontRegular = await PdfGoogleFonts.robotoRegular();
+    final fontBold = await PdfGoogleFonts.robotoBold();
+
+    final tableData = [];
+    for (final item in grades) {
+      final g = _asMap(item);
+      final gkPct = g['TyLeGiuaKy'] ?? 30;
+      final ckPct = g['TyLeCuoiKy'] ?? 70;
+      tableData.add([
+        '${g['MaHocKy'] ?? '-'}',
+        '${g['MaMonHoc'] ?? '-'}',
+        '${g['TenMonHoc'] ?? '-'}',
+        '${g['SoTinChi'] ?? '-'}',
+        '$gkPct/$ckPct',
+        '${g['DiemGiuaKy'] ?? '-'}',
+        '${g['DiemCuoiKy'] ?? '-'}',
+        '${g['DiemTongKet'] ?? '-'}',
+        '${g['DiemChu'] ?? '-'}',
+        '${g['DiemHe4'] ?? '-'}',
+        _formatTrangThaiMon((g['TrangThaiMon'] ?? 'DangHoc').toString()),
+      ]);
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(24),
+        theme: pw.ThemeData.withFont(base: fontRegular, bold: fontBold),
+        build: (context) => [
+          pw.Center(
+            child: pw.Text(
+              'BẢNG KẾT QUẢ HỌC TẬP',
+              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Đóng', style: TextStyle(color: _accentMint)),
+          pw.SizedBox(height: 12),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Mã sinh viên: ${sv['MaSinhVien'] ?? '-'}'),
+                  pw.Text('Họ và tên: ${sv['HoTen'] ?? '-'}'),
+                ],
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Lớp hành chính: ${sv['MaLopHanhChinh'] ?? '-'}'),
+                  pw.Text('Ngành học: ${sv['TenNganh'] ?? '-'}'),
+                ],
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    semesterCode == null
+                        ? 'Phạm vi: Toàn khóa'
+                        : 'Học kỳ: $semesterCode',
+                  ),
+                  pw.Text(
+                    'Ngày xuất: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
+                  ),
+                ],
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 14),
+          pw.TableHelper.fromTextArray(
+            headers: [
+              'HK',
+              'Mã MH',
+              'Tên môn học',
+              'TC',
+              'Tỷ lệ',
+              'GK',
+              'CK',
+              'TK',
+              'Chữ',
+              'Hệ 4',
+              'Trạng thái',
+            ],
+            headerStyle: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.white,
+              fontSize: 9.5,
+            ),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColor.fromInt(0xFF14362B),
+            ),
+            cellStyle: const pw.TextStyle(fontSize: 9),
+            cellAlignment: pw.Alignment.center,
+            cellAlignments: {2: pw.Alignment.centerLeft},
+            data: tableData.cast<List<dynamic>>(),
           ),
         ],
       ),
     );
+
+    final bytes = await pdf.save();
+    await Printing.sharePdf(bytes: bytes, filename: fileName);
   }
 
   String _formatTrangThaiSinhVien(String raw) {
@@ -436,10 +607,13 @@ class _StudentHomePageState extends State<StudentHomePage> {
   }
 
   Widget _buildWarningBanner() {
-    final activeWarnings = _warningsData.where((item) {
+    final activeWarnings = [];
+    for (final item in _warningsData) {
       final w = _asMap(item);
-      return w['DaXuLy'] == false || w['DaXuLy'] == 0 || w['DaXuLy'] == null;
-    }).toList();
+      if (w['DaXuLy'] == false || w['DaXuLy'] == 0 || w['DaXuLy'] == null) {
+        activeWarnings.add(w);
+      }
+    }
 
     final displayList = activeWarnings.isNotEmpty
         ? activeWarnings
