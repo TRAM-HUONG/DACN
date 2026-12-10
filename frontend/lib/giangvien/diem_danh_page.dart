@@ -108,11 +108,20 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
     return _courses.isNotEmpty ? _toMap(_courses.first) : {};
   }
 
+  String _fileExtension(String? nameOrUrl) {
+    if (nameOrUrl == null || nameOrUrl.trim().isEmpty) return '';
+    final clean = nameOrUrl.split('?').first.split('#').first;
+    if (!clean.contains('.')) return '';
+    return clean.split('.').last.toLowerCase();
+  }
+
   bool _isImageFileName(String? name) {
-    if (name == null || !name.contains('.')) return false;
-    final clean = name.split('?').first;
-    final ext = clean.split('.').last.toLowerCase();
+    final ext = _fileExtension(name);
     return _imageExts.contains(ext);
+  }
+
+  bool _isPdfFileName(String? name) {
+    return _fileExtension(name) == 'pdf';
   }
 
   String? _buildFileUrl(String? minhChungUrl) {
@@ -244,10 +253,184 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
               const SizedBox(height: 6),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 420),
-                child: Image.network(imageUrl, fit: BoxFit.contain),
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.contain,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return const SizedBox(
+                      height: 180,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  },
+                  errorBuilder: (_, __, ___) => const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('Không tải được ảnh minh chứng.'),
+                  ),
+                ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showAttachmentInfoDialog(
+    String fileUrl,
+    String title, {
+    required bool isPdf,
+  }) {
+    final fileName = fileUrl.split('/').last.split('?').first;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Row(
+          children: [
+            Icon(
+              isPdf ? Icons.picture_as_pdf_rounded : Icons.attach_file_rounded,
+              color: isPdf ? const Color(0xFFB91C1C) : _primaryGreen,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: _forestText,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Tệp: ${fileName.isNotEmpty ? fileName : title}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: _forestText,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SelectableText(
+              fileUrl,
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProofWidget({
+    required String? minhChungUrl,
+    required String? fullMinhChungUrl,
+    required String title,
+  }) {
+    if (fullMinhChungUrl == null) return const SizedBox.shrink();
+
+    if (_isImageFileName(minhChungUrl) || _isImageFileName(fullMinhChungUrl)) {
+      return GestureDetector(
+        onTap: () => _showImagePreviewDialog(fullMinhChungUrl, title),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                fullMinhChungUrl,
+                height: 76,
+                width: 76,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 76,
+                  width: 76,
+                  color: const Color(0xFFF1F5F9),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image_outlined, size: 22),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'Ảnh minh chứng • Chạm để phóng to',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: _primaryGreen,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final isPdf =
+        _isPdfFileName(minhChungUrl) || _isPdfFileName(fullMinhChungUrl);
+    final rawLabel = minhChungUrl?.split('/').last.split('?').first ?? '';
+    final displayName = rawLabel.isNotEmpty
+        ? rawLabel
+        : (isPdf ? 'Minh chứng PDF' : 'Tệp minh chứng');
+
+    return InkWell(
+      onTap: () =>
+          _showAttachmentInfoDialog(fullMinhChungUrl, title, isPdf: isPdf),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        decoration: BoxDecoration(
+          color: isPdf ? const Color(0xFFFEF2F2) : const Color(0xFFF2F9F5),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isPdf ? const Color(0xFFFECACA) : _cardBorder,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isPdf ? Icons.picture_as_pdf_rounded : Icons.attach_file_rounded,
+              size: 18,
+              color: isPdf ? const Color(0xFFB91C1C) : _primaryGreen,
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                isPdf ? 'PDF: $displayName' : 'File: $displayName',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: isPdf ? const Color(0xFF991B1B) : _forestText,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.open_in_new_rounded,
+              size: 15,
+              color: isPdf ? const Color(0xFFB91C1C) : _primaryGreen,
+            ),
+          ],
         ),
       ),
     );
@@ -796,6 +979,7 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                   SizedBox(
                     width: 360,
                     child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 24),
                       child: Column(
                         children: [
                           _buildCourseHeaderCard(
@@ -803,6 +987,8 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                             courseItems,
                             validSelectedValue,
                           ),
+                          const SizedBox(height: 10),
+                          _buildLeaveRequestsSection(),
                         ],
                       ),
                     ),
@@ -814,12 +1000,20 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
             );
           }
 
-          return Column(
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 24),
             children: [
-              const SizedBox(height: 10),
               _buildCourseHeaderCard(course, courseItems, validSelectedValue),
-              const SizedBox(height: 8),
-              Expanded(child: detailBody),
+              const SizedBox(height: 10),
+              _buildLeaveRequestsSection(),
+              const SizedBox(height: 10),
+              if (_loadingDetail)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else
+                _buildAttendanceAndLeaveBody(isWide: false),
             ],
           );
         },
@@ -834,6 +1028,10 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
 
   Widget _buildAttendanceAndLeaveBody({required bool isWide}) {
     final mainList = ListView(
+      shrinkWrap: !isWide,
+      physics: isWide
+          ? const AlwaysScrollableScrollPhysics()
+          : const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 24),
       children: [
         if (!isWide) ...[
@@ -962,8 +1160,6 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
             },
           ),
         ],
-        const SizedBox(height: 6),
-        _buildLeaveRequestsSection(),
       ],
     );
 
@@ -1151,39 +1347,11 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                       ],
                       if (fullMinhChungUrl != null) ...[
                         const SizedBox(height: 6),
-                        if (_isImageFileName(minhChungUrl))
-                          GestureDetector(
-                            onTap: () => _showImagePreviewDialog(
-                              fullMinhChungUrl,
-                              'Minh chứng • $hoTen ($mssv)',
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                fullMinhChungUrl,
-                                height: 84,
-                                width: 84,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Text(
-                                  'Minh chứng: $fullMinhChungUrl',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 11.5),
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          Text(
-                            'Minh chứng: $fullMinhChungUrl',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: _primaryGreen,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        _buildProofWidget(
+                          minhChungUrl: minhChungUrl,
+                          fullMinhChungUrl: fullMinhChungUrl,
+                          title: 'Minh chứng • $hoTen ($mssv)',
+                        ),
                       ],
                       if (trangThai == 'ChoDuyet') ...[
                         const SizedBox(height: 8),
