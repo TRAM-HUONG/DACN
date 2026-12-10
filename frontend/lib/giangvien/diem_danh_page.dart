@@ -906,6 +906,10 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: _cardBorder),
+            const SizedBox(height: 10),
+            _buildLeaveRequestsSection(),
           ],
         ),
       ),
@@ -980,16 +984,10 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                     width: 360,
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: 24),
-                      child: Column(
-                        children: [
-                          _buildCourseHeaderCard(
-                            course,
-                            courseItems,
-                            validSelectedValue,
-                          ),
-                          const SizedBox(height: 10),
-                          _buildLeaveRequestsSection(),
-                        ],
+                      child: _buildCourseHeaderCard(
+                        course,
+                        courseItems,
+                        validSelectedValue,
                       ),
                     ),
                   ),
@@ -1004,8 +1002,6 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 24),
             children: [
               _buildCourseHeaderCard(course, courseItems, validSelectedValue),
-              const SizedBox(height: 10),
-              _buildLeaveRequestsSection(),
               const SizedBox(height: 10),
               if (_loadingDetail)
                 const Padding(
@@ -1192,60 +1188,58 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Card(
-          color: _cardSurface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: _cardBorder),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF2F9F5),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: _cardBorder),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Đơn nghỉ phép (${_leaveRequests.length}) • ${_selectedCourseCode ?? ''}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: _forestText,
-                    ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Đơn nghỉ phép (${_leaveRequests.length}) • ${_selectedCourseCode ?? ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: _forestText,
                   ),
                 ),
-                const SizedBox(width: 6),
-                TextButton.icon(
-                  onPressed: () => _loadLeaveRequests(_selectedCourseCode),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+              ),
+              const SizedBox(width: 6),
+              TextButton.icon(
+                onPressed: () => _loadLeaveRequests(_selectedCourseCode),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
                   ),
-                  icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Làm mới', style: TextStyle(fontSize: 12)),
                 ),
-              ],
-            ),
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: const Text('Làm mới', style: TextStyle(fontSize: 12)),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 6),
         if (_leaveRequests.isEmpty)
-          Card(
-            color: _cardSurface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: _cardBorder),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7FBF9),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _cardBorder),
             ),
-            child: const Padding(
-              padding: EdgeInsets.all(14),
-              child: Center(
-                child: Text(
-                  'Chưa có đơn nghỉ phép nào.',
-                  style: TextStyle(fontSize: 12.5),
-                ),
+            child: const Center(
+              child: Text(
+                'Chưa có đơn nghỉ phép nào.',
+                style: TextStyle(fontSize: 12.5),
               ),
             ),
           ),
@@ -1279,124 +1273,122 @@ class _DiemDanhPageState extends State<DiemDanhPage> {
                         ? const Color(0xFF9B1C1C)
                         : const Color(0xFF92400E));
 
-              return Card(
+              return Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                color: _cardSurface,
-                shape: RoundedRectangleBorder(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF7FBF9),
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: _cardBorder),
+                  border: Border.all(color: _cardBorder),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '$hoTen ($mssv)${lopHc.isNotEmpty ? ' • $lopHc' : ''}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: _forestText,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            _leaveStatusLabel(trangThai),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: badgeFg,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$tuNgay → $denNgay • ${maLhp.isNotEmpty ? (tenMon.isNotEmpty ? tenMon : maLhp) : 'Nghỉ toàn bộ'}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: _forestText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (lyDo.isNotEmpty && lyDo != 'null') ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'Lý do: $lyDo',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                    if (fullMinhChungUrl != null) ...[
+                      const SizedBox(height: 6),
+                      _buildProofWidget(
+                        minhChungUrl: minhChungUrl,
+                        fullMinhChungUrl: fullMinhChungUrl,
+                        title: 'Minh chứng • $hoTen ($mssv)',
+                      ),
+                    ],
+                    if (trangThai == 'ChoDuyet') ...[
+                      const SizedBox(height: 8),
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                              '$hoTen ($mssv)${lopHc.isNotEmpty ? ' • $lopHc' : ''}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: _forestText,
-                                fontSize: 13,
+                            child: FilledButton(
+                              onPressed: () =>
+                                  _reviewLeaveRequest(don, 'DaDuyet'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _primaryGreen,
+                                foregroundColor: Colors.white,
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                              ),
+                              child: const Text(
+                                'Duyệt',
+                                style: TextStyle(fontSize: 12),
                               ),
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: badgeBg,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              _leaveStatusLabel(trangThai),
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: badgeFg,
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  _reviewLeaveRequest(don, 'TuChoi'),
+                              style: OutlinedButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                              ),
+                              child: const Text(
+                                'Từ chối',
+                                style: TextStyle(fontSize: 12),
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '$tuNgay → $denNgay • ${maLhp.isNotEmpty ? (tenMon.isNotEmpty ? tenMon : maLhp) : 'Nghỉ toàn bộ'}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: _forestText,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (lyDo.isNotEmpty && lyDo != 'null') ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          'Lý do: $lyDo',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ],
-                      if (fullMinhChungUrl != null) ...[
-                        const SizedBox(height: 6),
-                        _buildProofWidget(
-                          minhChungUrl: minhChungUrl,
-                          fullMinhChungUrl: fullMinhChungUrl,
-                          title: 'Minh chứng • $hoTen ($mssv)',
-                        ),
-                      ],
-                      if (trangThai == 'ChoDuyet') ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () =>
-                                    _reviewLeaveRequest(don, 'DaDuyet'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: _primaryGreen,
-                                  foregroundColor: Colors.white,
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Duyệt',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () =>
-                                    _reviewLeaveRequest(don, 'TuChoi'),
-                                style: OutlinedButton.styleFrom(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Từ chối',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               );
             },
